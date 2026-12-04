@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10121b">
+<title>Daily Routine Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d0f17;--panel:#171a27;--panel2:#202437;--line:#2b3045;--text:#f4f5fb;--muted:#9ba2b8;--purple:#a78bfa;--blue:#60a5fa;--green:#34d399;--orange:#fb923c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#252044 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px;font-weight:700}.brand{font-size:22px;font-weight:850;letter-spacing:.5px}.brand span{color:var(--purple)}.date{color:var(--muted);font-size:13px}
+button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}button:hover{border-color:var(--purple)}button.primary{background:var(--purple);color:#171326;border:0;font-weight:750}
+.hero,.card{background:linear-gradient(145deg,#1b1e2e,#151825);border:1px solid var(--line);border-radius:20px;padding:19px}.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-bottom:18px}.hero h1{font-size:clamp(24px,5vw,36px);line-height:1.1;margin:7px 0}.hero p{margin:0;color:var(--muted)}.percent{font-size:40px;font-weight:850;color:var(--purple);text-align:right}.progress{height:9px;background:#30354a;border-radius:99px;overflow:hidden;margin-top:16px}.progress div{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);border-radius:99px;transition:width .25s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.card h2{font-size:16px;margin:0 0 13px}.stat-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}.big{font-size:26px;font-weight:800;margin:5px 0 10px}.accent{color:var(--purple)}.control{width:100%;accent-color:var(--purple)}.inline{display:flex;align-items:center;gap:8px}.inline button{min-width:42px}.muted{color:var(--muted);font-size:13px}.habit,.task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #292e40}.habit:last-child,.task:last-child{border:0}.habit input,.task input{width:18px;height:18px;accent-color:var(--purple)}.habit label,.task label{flex:1}.done label{text-decoration:line-through;color:#747c93}.add{display:flex;gap:8px;margin-top:12px}.add input{min-width:0;flex:1;background:#10131e;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--text)}.remove{padding:5px 9px;color:#fca5a5}.water-count{font-size:24px;font-weight:800}.footer{text-align:center;color:#6f768c;font-size:12px;margin-top:24px}.section-title{font-size:18px;margin:22px 2px 10px}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}
+@media(max-width:620px){main{padding:18px 12px 35px}.grid{grid-template-columns:1fr}.hero{padding:16px}.percent{font-size:32px}.top{align-items:flex-start}.brand{font-size:19px}}
+</style>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script></head>
+<body>
+<main>
+  <header class="top">
+    <div><div class="eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</div><div class="brand">DAILY <span>TRACKER</span></div><div class="date" id="today"></div></div>
+    <button id="reset">Reset day</button>
+  </header>
+  <section class="hero">
+    <div><div class="eyebrow">TODAY'S PROGRESS</div><h1>Small steps.<br>Big consistency.</h1><p id="completedText">0 of 6 habits completed</p><div class="progress"><div id="progressBar"></div></div></div>
+    <div><div class="percent" id="percent">0%</div><div class="tag">DAILY SCORE</div></div>
+  </section>
+
+  <div class="section-title">Daily habits</div>
+  <section class="card" id="habits"></section>
+
+  <div class="section-title">Your daily stats</div>
+  <section class="grid">
+    <article class="card">
+      <div class="stat-head"><span>🏋️ WORKOUT</span><span class="tag">FITNESS</span></div><div class="big" id="workoutValue">Not started</div>
+      <select id="workout" class="control"><option>Not started</option><option>Completed</option><option>Rest day</option></select>
+    </article>
+    <article class="card">
+      <div class="stat-head"><span>📚 STUDY TIME</span><span class="tag">FOCUS</span></div><div class="big"><span id="studyValue">60</span> min</div>
+      <input class="control" id="study" type="range" min="0" max="600" step="15" value="60">
+    </article>
+    <article class="card">
+      <div class="stat-head"><span>🌙 SLEEP</span><span class="tag">RECOVERY</span></div><div class="big"><span id="sleepValue">8</span> hrs</div>
+      <input class="control" id="sleep" type="range" min="0" max="12" step=".5" value="8">
+    </article>
+    <article class="card">
+      <div class="stat-head"><span>📖 READING</span><span class="tag">LEARNING</span></div><div class="big"><span id="readingValue">20</span> min</div>
+      <input class="control" id="reading" type="range" min="0" max="180" step="5" value="20">
+    </article>
+    <article class="card">
+      <div class="stat-head"><span>💧 WATER</span><span class="tag">HYDRATION</span></div><div class="big"><span class="water-count" id="waterValue">0</span> / 8 glasses</div>
+      <div class="inline"><button id="waterMinus">−</button><button class="primary" id="waterPlus">+ Add glass</button></div>
+    </article>
+    <article class="card">
+      <div class="stat-head"><span>📱 SCREEN TIME</span><span class="tag">DIGITAL BALANCE</span></div><div class="big"><span id="screenValue">3</span> hrs</div>
+      <input class="control" id="screen" type="range" min="0" max="16" step=".5" value="3">
+      <div class="muted">Enter your total screen time for today.</div>
+    </article>
+  </section>
+
+  <div class="section-title">Daily tasks</div>
+  <section class="card">
+    <div id="tasks"></div>
+    <form class="add" id="taskForm"><input id="taskInput" placeholder="Add a task for today…" maxlength="90"><button class="primary" type="submit">Add task</button></form>
+  </section>
+  <div class="footer">DAILY TRACKER · Your data is saved on this device in this browser.</div>
+</main>
+<script>
+const defaultHabits=["Complete workout","Finish study session","Read for 20 minutes","Follow sleep schedule","Stay hydrated","Limit screen time"];
+const defaultTasks=["Morning routine","Study important topics","Gym session","Read before bed"];
+const key="dailyRoutineTracker_v1";
+const dateKey=()=>new Date().toLocaleDateString("en-CA");
+let all=JSON.parse(localStorage.getItem(key)||"{}");
+let day=all[dateKey()]||{habits:[],tasks:defaultTasks.map(t=>({text:t,done:false})),water:0,study:60,sleep:8,reading:20,screen:3,workout:"Not started"};
+function save(){all[dateKey()]=day;localStorage.setItem(key,JSON.stringify(all));render()}
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+function render(){
+ const h=document.getElementById("habits");h.innerHTML="";
+ defaultHabits.forEach((name,i)=>{let row=document.createElement("div");row.className="habit"+(day.habits.includes(name)?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=day.habits.includes(name);cb.onchange=()=>{day.habits=cb.checked?[...day.habits,name]:day.habits.filter(x=>x!==name);save()};let label=document.createElement("label");label.textContent=name;row.append(cb,label);h.append(row)});
+ let n=day.habits.length,p=Math.round(n/defaultHabits.length*100);document.getElementById("percent").textContent=p+"%";document.getElementById("completedText").textContent=n+" of "+defaultHabits.length+" habits completed";document.getElementById("progressBar").style.width=p+"%";
+ ["study","sleep","reading","screen"].forEach(k=>{document.getElementById(k).value=day[k];document.getElementById(k+"Value").textContent=day[k]});
+ document.getElementById("waterValue").textContent=day.water;document.getElementById("workout").value=day.workout;document.getElementById("workoutValue").textContent=day.workout;
+ const tasks=document.getElementById("tasks");tasks.innerHTML="";day.tasks.forEach((t,i)=>{let row=document.createElement("div");row.className="task"+(t.done?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;cb.onchange=()=>{day.tasks[i].done=cb.checked;save()};let label=document.createElement("label");label.textContent=t.text;let del=document.createElement("button");del.className="remove";del.textContent="×";del.title="Remove task";del.onclick=()=>{day.tasks.splice(i,1);save()};row.append(cb,label,del);tasks.append(row)});
+}
+["study","sleep","reading","screen"].forEach(k=>document.getElementById(k).addEventListener("input",e=>{day[k]=Number(e.target.value);document.getElementById(k+"Value").textContent=day[k];saveStatsOnly()}));
+function saveStatsOnly(){all[dateKey()]=day;localStorage.setItem(key,JSON.stringify(all))}
+document.getElementById("workout").onchange=e=>{day.workout=e.target.value;save()};
+document.getElementById("waterPlus").onclick=()=>{day.water=Math.min(30,day.water+1);save()};
+document.getElementById("waterMinus").onclick=()=>{day.water=Math.max(0,day.water-1);save()};
+document.getElementById("taskForm").onsubmit=e=>{e.preventDefault();let input=document.getElementById("taskInput");let value=input.value.trim();if(value){day.tasks.push({text:value,done:false});input.value="";save()}};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset today's progress?")){day={habits:[],tasks:defaultTasks.map(t=>({text:t,done:false})),water:0,study:60,sleep:8,reading:20,screen:3,workout:"Not started"};save()}};
+render();
+</script>
+</body></html>
